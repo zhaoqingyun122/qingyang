@@ -8,6 +8,7 @@ import { renderHome, renderSubstancePage, renderRecipePage } from './views/home.
 import { renderConditions } from './views/conditions.js';
 import { renderCommunity } from './views/community.js';
 import { renderData } from './views/data.js';
+import { renderAbout } from './views/about.js';
 
 const view = qs('#view');
 
@@ -45,6 +46,7 @@ export function render() {
     if (parts[0] === 'conditions') return renderConditions(view, { query });
     if (parts[0] === 'community') return renderCommunity(view, { query });
     if (parts[0] === 'data') return renderData(view, { query });
+    if (parts[0] === 'about') return renderAbout(view);
 
     view.innerHTML = '<div class="empty">页面不存在。<a class="link" data-link href="/">回首页</a></div>';
     return undefined;

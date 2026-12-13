@@ -860,6 +860,43 @@ if (want('搜索')) {
   await shot('22-free-search');
 }
 
+if (want('说明')) {
+  console.log('\n[项目说明与仓库入口]');
+  await goto('/about', 1200);
+  const about = await evaluate(`(() => {
+    const h1 = document.querySelector('.about-hero h1')?.textContent || '';
+    const links = [...document.querySelectorAll('.about a[href^="https://github.com/"]')];
+    const demo = document.querySelector('.about a[href*="github.io"]');
+    return {
+      h1,
+      repoLinks: links.length,
+      repoHref: links[0]?.getAttribute('href') || '',
+      target: links[0]?.getAttribute('target') || '',
+      rel: links[0]?.getAttribute('rel') || '',
+      demo: demo?.getAttribute('href') || '',
+      sections: document.querySelectorAll('.about .panel').length,
+    };
+  })()`);
+  ok('说明页可以打开', (about.value?.h1 || '').includes('青养'), JSON.stringify(about.value?.h1));
+  ok('说明页含 GitHub 仓库链接', about.value?.repoLinks >= 1 && about.value.repoHref.includes('zhaoqingyun122/qingyang'), JSON.stringify(about.value?.repoHref));
+  ok('仓库链接新窗口安全打开', about.value?.target === '_blank' && about.value?.rel.includes('noopener'), JSON.stringify({ t: about.value?.target, r: about.value?.rel }));
+  ok('说明页含在线演示链接', (about.value?.demo || '').includes('github.io'), JSON.stringify(about.value?.demo));
+  ok('说明页分节说明作品', (about.value?.sections || 0) >= 4, String(about.value?.sections));
+  const header = await evaluate(`(() => {
+    const gh = document.querySelector('.top-link-gh');
+    const aboutLink = document.querySelector('.top-actions a[href="/about"]');
+    return { gh: gh?.getAttribute('href') || '', about: !!aboutLink };
+  })()`);
+  ok('页头有 GitHub 仓库按钮', (header.value?.gh || '').includes('zhaoqingyun122/qingyang'), JSON.stringify(header.value?.gh));
+  ok('页头有项目说明入口', header.value?.about === true, JSON.stringify(header.value?.about));
+  await goto('/', 1000);
+  await evaluate(`document.querySelector('.top-actions a[href="/about"]')?.click()`);
+  await new Promise((r) => setTimeout(r, 900));
+  const afterClick = await evaluate(`location.hash`);
+  ok('点击说明入口跳转到说明页', (afterClick.value || '').includes('/about'), JSON.stringify(afterClick.value));
+  await shot('23-about');
+}
+
   console.log('\n[错误检查]');
   const errs = consoleErrors.filter((e) => !/favicon|Download the React/i.test(e));
   ok('全流程无 JS 运行时异常', errs.length === 0, errs.slice(0, 5).join(' | '));

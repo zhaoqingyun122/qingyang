@@ -268,6 +268,24 @@ section('状况自由搜索');
   ok('结果展示理由与文献', cond.includes("refsFor('dish'") && cond.includes('识别到'));
 }
 
+// ---------- 1.16 项目说明页与仓库入口 ----------
+section('项目说明页与仓库入口');
+{
+  const aboutPath = path.join(ROOT, 'js/views/about.js');
+  ok('存在项目说明页模块', fs.existsSync(aboutPath));
+  const about = fs.readFileSync(aboutPath, 'utf8');
+  const routerSrc = fs.readFileSync(path.join(ROOT, 'js/router.js'), 'utf8');
+  const htmlSrc = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const css = fs.readFileSync(path.join(ROOT, 'css/app.css'), 'utf8');
+  ok('说明页含仓库与演示地址', about.includes('github.com/zhaoqingyun122/qingyang') && about.includes('zhaoqingyun122.github.io/qingyang'));
+  ok('说明页讲清模块与运行方式', about.includes('四个模块') && about.includes('怎么运行'));
+  ok('说明页链接新窗口打开', about.includes('target="_blank"') && about.includes('rel="noopener"'));
+  ok('路由注册 /about', /parts\[0\] === 'about'/.test(routerSrc) && /renderAbout/.test(routerSrc));
+  ok('页头有 GitHub 仓库按钮', /top-link-gh/.test(htmlSrc) && htmlSrc.includes('github.com/zhaoqingyun122/qingyang'));
+  ok('页头/页脚有项目说明入口', /data-link href="\/about"/.test(htmlSrc) && /foot-links/.test(htmlSrc));
+  ok('说明页有样式', /\.about-hero/.test(css) && /\.about-grid/.test(css) && /\.top-link/.test(css));
+}
+
 // ---------- 2. 内容数据 ----------
 section('内容数据');
 const substances = (await import(pathToFileURL(path.join(ROOT, 'js/data/substances.js')).href)).SUBSTANCES;
